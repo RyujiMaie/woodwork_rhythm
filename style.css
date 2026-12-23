@@ -56,3 +56,5 @@ input[type=range]{width:55%;accent-color:#f3b45a}
 
 .card.tapflash{box-shadow:0 0 0 5px var(--amber),0 12px 40px rgba(0,0,0,.5)}
 button:disabled{opacity:.5}
+
+#r-link{display:inline-block;margin-top:6px}
