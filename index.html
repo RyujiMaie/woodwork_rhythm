@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1b110a">
+<title>WOODWORK リズムゲーム</title>
+<meta name="claude:search" content="A browser rhythm game with falling notes set to a 5 minute 40 second acoustic song. Tap or press keys in time with the music across four difficulty levels, play the whole song or one of three parts, and see your rank and score at the end. Warm wood-brown look, playable on phone, tablet and computer. Also called a music game or Guitar-Hero-style tap game.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<video id="mv" playsinline preload="auto"></video>
+<div id="veil"></div>
+<canvas id="cv"></canvas>
+
+<!-- タイトル -->
+<section id="s-title" class="screen on">
+  <div class="card center">
+    <img id="hero" class="hero" src="assets/hero.jpg" alt="WOODWORK">
+    <p class="small" id="t-artist">WOODWORK</p>
+    <h1 id="t-song">YES</h1>
+    <p class="lead">タイミングよくタップして、<br>MVをクッキリさせよう！</p>
+    <button id="btn-start" class="big">タップしてはじめる</button>
+    <p id="load-msg" class="small"></p>
+    <p id="mv-warn" class="warn" hidden>MVのファイルが見つかりません。<br><code>assets/mv.mp4</code> が必要です（音楽もこのファイルに入っています）。</p>
+  </div>
+</section>
+
+<!-- 曲・難易度えらび -->
+<section id="s-select" class="screen">
+  <div class="card">
+    <h2>むずかしさをえらぶ</h2>
+    <div id="diff-list" class="grid"></div>
+    <h2>あそぶところ</h2>
+    <div id="part-list" class="row"></div>
+    <button id="btn-go" class="big">あそぶ！</button>
+    <details>
+      <summary>せってい</summary>
+      <div class="opts">
+        <label>ノーツのはやさ
+          <select id="o-speed"><option value="2.3">ゆっくり</option><option value="1.7" selected>ふつう</option><option value="1.2">はやい</option></select>
+        </label>
+        <label>きょくの おんりょう <span><b id="o-vol-n">100</b>%</span>
+          <input type="range" id="o-vol" min="0" max="1" step="0.05" value="1">
+                </label>
+        <label>ドラムの おんりょう <span><b id="o-dvol-n">50</b>%</span>
+          <input type="range" id="o-dvol" min="0" max="1" step="0.05" value="0.5">
+        </label>
+        <label><input type="checkbox" id="o-fx" checked> ひかりのえんしゅつ</label>
+        <label><input type="checkbox" id="o-snd" checked> ドラムの音</label>
+        <button id="btn-calib" class="sub">おとのズレをなおす（ちょうせい）</button>
+        <label>ノーツのタイミング <span><b id="o-off">0</b> ms</span>
+          <input type="range" id="o-offset" min="-500" max="500" step="5" value="0">
+        </label>
+        <p class="small">ノーツが おとより はやいと感じたら ＋、おそいと感じたら ー</p>
+      </div>
+    </details>
+    <p class="small" id="best-line"></p>
+  </div>
+</section>
+
+<!-- 調整 -->
+<section id="s-calib" class="screen">
+  <div class="card center" id="calib-pad">
+    <h2>おとのズレちょうせい</h2>
+    <p class="lead" id="calib-lead">「ポン」というおとを よくきいて、<br>おとに合わせて画面をタップ（10回）</p>
+    <p class="small">※ 画面ではなく「おと」に合わせてね。イヤホンをつかうときはイヤホンで。</p>
+    <p id="calib-msg" class="small" style="font-size:15px;min-height:3em">スタートをおしてね</p>
+    <div class="row">
+      <button id="calib-go" class="big">スタート</button>
+      <button id="calib-back" class="sub">もどる</button>
+    </div>
+  </div>
+</section>
+
+<!-- ポーズ -->
+<section id="s-pause" class="screen">
+  <div class="card center">
+    <h2>ひとやすみ</h2>
+    <p class="small">ノーツのタイミング（ノーツが おとより はやい→＋ / おそい→ー）</p>
+    <div class="row"><button id="p-minus" class="sub">ー10</button><b id="p-off" style="min-width:90px;align-self:center;font-size:20px">0 ms</b><button id="p-plus" class="sub">＋10</button></div>
+    <div class="row">
+      <button id="btn-resume" class="big">つづける</button>
+      <button id="btn-quit" class="sub">やめる</button>
+    </div>
+  </div>
+</section>
+
+<!-- 結果 -->
+<section id="s-result" class="screen">
+  <div class="card center">
+    <p class="small" id="r-title"></p>
+    <div id="r-rank">S</div>
+    <p id="r-fc" class="fc" hidden>FULL COMBO!</p>
+    <p id="r-score">0</p>
+    <p class="small">MVのクッキリ度 <b id="r-clear">0</b>%</p>
+    <table id="r-table"></table>
+    <p id="r-unlock" class="unlock" hidden></p>
+    <div class="row">
+      <button id="btn-share" class="big">しゃしんをほぞん・シェア</button>
+    </div>
+    <div class="row">
+      <button id="btn-retry" class="sub">もういちど</button>
+      <button id="btn-menu" class="sub">えらびなおす</button>
+    </div>
+    <p class="small credit"><span id="r-credit">この曲は WOODWORK のオリジナル曲です。</span>
+      <a id="r-link" href="#" target="_blank" rel="noopener" hidden></a></p>
+  </div>
+</section>
+
+<button id="btn-pause" hidden aria-label="ポーズ">Ⅱ</button>
+
+<div id="img-overlay" class="screen"><div class="card center"><p class="small">ながおしして がぞうをほぞんできます</p><img id="img-out" alt="けっか" style="width:100%;border-radius:10px"><div class="row"><button id="img-close" class="sub">とじる</button></div></div></div>
+<script src="charts.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
