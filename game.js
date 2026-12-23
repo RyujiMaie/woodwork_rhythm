@@ -9,7 +9,7 @@ const CONFIG = {
   SONG_TITLE: 'YES',
   ARTIST: 'WOODWORK',
   VIDEO: 'assets/mv.mp4',             // 映像＋音（これが曲そのもの）
-  LINK_URL: '',                       // 例: 'https://...'（空ならリンク非表示）
+  LINK_URL: 'https://youtu.be/NZ6kO0Ra3Ok',                       // 例: 'https://...'（空ならリンク非表示）
   LINK_LABEL: 'WOODWORKのほかの曲もきいてみる',
   LEAD_IN: 2.0,                       // パート開始前に流す助走（秒）
   COUNT: 1.5,                         // 「2・1」のカウント秒数
